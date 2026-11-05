@@ -94,6 +94,7 @@ Nếu không cần saved search, bỏ qua bước này.
 
 - Giữ cấu trúc file mẫu: `TYPE`, `ID`, `Records`, `getDataSource`, và gọi `constSearch.getDataSource_Mixed(ID, filters, [], Records)`.
 - `Records` phải khớp với `Name`, `ID`, field, formula, summary, filter và custom label trong FDD.
+- Nếu FDD không mô tả filter, mặc định filter theo `internalid` của chứng từ, không cần hỏi người dùng: `getDataSource` nhận `_params.internalid`, trả về `[]` khi thiếu giá trị này, và file print truyền `internalid: curRec.id`.
 - FDD thường ghi tên hiển thị như `Customer (Main Line : Company Name)`. Tìm internal ID và `join` từ các file cons đã có. Nếu không tìm được, không tự chế: hỏi người dùng hoặc đưa vào mục "Cần kiểm tra" của báo cáo.
 - Tạm để phần header chỉ gồm tiêu đề bảng, chưa thêm dòng mô tả. Bước 11 sẽ điền.
 
