@@ -1,7 +1,7 @@
 {
   "name": "scv-tools",
   "description": "Bộ skill NetSuite của SCV: tạo form in PDF từ file FDD Excel theo quy ước dự án.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "Thanh Hoan"
   }

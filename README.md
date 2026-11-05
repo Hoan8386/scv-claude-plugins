@@ -23,14 +23,40 @@ Tạo form in PDF từ file FDD Excel:
 
 Skill sẽ lần lượt:
 
-1. Đọc file Excel trong thư mục `FDD`, rồi hỏi sheet cần làm và tên đồng bộ.
-2. Tạo `cons/scv_cons_search_<tên>_01.js`, `_02.js`, ... theo số saved search.
-3. Tạo `print/scv_<tên>.js` và `xml/pdf/scv_<tên>.xml` theo mô tả của sheet, bám theo code có sẵn trong dự án.
-4. Thêm nút vào `ue/scv_ue_button.js`.
-5. Liệt kê công việc đã làm, rồi hỏi thông tin để điền header các file.
-6. Lập checklist upload và báo các màn hình cần deploy UE.
+1. Bổ sung các file dùng chung còn thiếu vào dự án, không ghi đè file đã có.
+2. Đọc file Excel trong thư mục `FDD`, rồi hỏi sheet cần làm và tên đồng bộ.
+3. Tạo `cons/scv_cons_search_<tên>.js` nếu có 1 saved search, hoặc `_01.js`, `_02.js`, ... nếu có từ 2 saved search.
+4. Tạo `print/scv_<tên>.js` và `xml/pdf/scv_<tên>.xml` theo mô tả của sheet, bám theo code có sẵn trong dự án.
+5. Thêm nút vào `ue/scv_ue_button.js`.
+6. Liệt kê công việc đã làm, rồi hỏi thông tin để điền header các file.
+7. Lập checklist upload và báo các màn hình cần deploy UE.
 
-Dự án cần có `ue/scv_ue_button.js`, các thư mục `cons`, `print`, `xml/pdf`, `lib`, và thư mục `FDD`.
+Dự án cần có thư mục `src/FileCabinet/SuiteScripts` và thư mục `FDD`.
+
+### File dùng chung
+
+Thư mục `skills/scv_print/templates` chứa các file được chép vào dự án khi còn thiếu:
+
+| Thư mục | File |
+|---|---|
+| `ue` | `scv_ue_button.js` (chưa có màn hình nào) |
+| `sl` | `scv_sl_print.js` |
+| `common` | `scv_common_ui.js`, `scv_common_ext_performent.js` |
+| `lib` | `scv_lib_pdf.js`, `scv_lib_amount_in_word.js`, `scv_lib_function.js` |
+| `cons` | `scv_cons_file.js`, `scv_cons_format.js`, `scv_cons_subsidiary.js` (chỉ có Company), `scv_cons_role.js`, `scv_cons_record.js`, `scv_cons_search.js`, `scv_cons_crypto.js`, `scv_cons_currency.js`, `scv_cons_datastore.js` |
+| `olib` | `big.js` |
+| `css` | `scv_pdf_print.css` |
+| `font` | `arial/*.ttf`, `times/*.ttf` |
+
+Khi tạo `scv_cons_file.js`, `FolderRoot` được đặt theo tên thư mục dự án.
+
+Có thể kiểm tra trước mà không tạo file:
+
+```text
+python skills/scv_print/scripts/ensure_shared.py check <ROOT>
+```
+
+Thư mục `skills/scv_print/examples` chứa ví dụ để skill học cấu trúc khi dự án chưa có form in nào. Các file này không được chép vào dự án.
 
 Skill không tự upload hay deploy lên NetSuite.
 

@@ -13,10 +13,18 @@ Làm đúng thứ tự các bước. Mọi pop up đều dùng `AskUserQuestion`
 
 ## Bước 1: Xác định dự án và file FDD
 
-1. Glob `**/ue/scv_ue_button.js`. Thư mục cha của `ue` là `ROOT`, ví dụ `.../SuiteScripts/Nkn`. Nếu có nhiều kết quả, hỏi người dùng. Nếu không có, báo lỗi và dừng.
-2. Chỉ tìm file Excel trong thư mục `FDD` của dự án, bằng Glob `**/FDD/*.xls[xm]`.
-3. Nếu `$ARGUMENTS` có tên file, dùng file đó và cho phép thiếu đuôi. Nếu trống, hiện pop up để chọn file.
-4. Nếu không tìm thấy, báo đường dẫn đã kiểm tra và dừng. Không đọc file ngoài `FDD`.
+1. Glob `**/ue/scv_ue_button.js`. Thư mục cha của `ue` là `ROOT`, ví dụ `.../SuiteScripts/Nkn`. Nếu có nhiều kết quả, hỏi người dùng.
+2. Nếu không có kết quả, liệt kê các thư mục con của `src/FileCabinet/SuiteScripts`, rồi hiện pop up để chọn `ROOT`. Người dùng có thể chọn "Other" để nhập tên thư mục mới. Nếu dự án không có `src/FileCabinet/SuiteScripts`, báo lỗi và dừng.
+3. Chỉ tìm file Excel trong thư mục `FDD` của dự án, bằng Glob `**/FDD/*.xls[xm]`.
+4. Nếu `$ARGUMENTS` có tên file, dùng file đó và cho phép thiếu đuôi. Nếu trống, hiện pop up để chọn file.
+5. Nếu không tìm thấy, báo đường dẫn đã kiểm tra và dừng. Không đọc file ngoài `FDD`.
+6. Bổ sung các file dùng chung còn thiếu vào `ROOT`:
+
+   ```bash
+   python "${CLAUDE_SKILL_DIR}/scripts/ensure_shared.py" apply "<ROOT>"
+   ```
+
+   Nếu `python` không chạy được, thử `py`. Lệnh này chỉ tạo file còn thiếu và không ghi đè file đã có. Báo cho người dùng các file trong `created`, và giữ `created` cùng `notes` để đưa vào báo cáo cuối.
 
 ## Bước 2: Chọn sheet
 
@@ -36,11 +44,12 @@ Hiện pop up nhập tên, gợi ý tên theo chức năng của sheet, ví dụ
 
 | Loại | Đường dẫn |
 |---|---|
-| Cons search | `ROOT/cons/scv_cons_search_<tên>_01.js`, `_02.js`, ... |
+| Cons search (1 saved search) | `ROOT/cons/scv_cons_search_<tên>.js` |
+| Cons search (từ 2 saved search) | `ROOT/cons/scv_cons_search_<tên>_01.js`, `_02.js`, ... |
 | Print | `ROOT/print/scv_<tên>.js` |
 | XML | `ROOT/xml/pdf/scv_<tên>.xml` |
 
-Nếu file đích đã tồn tại, không ghi đè. Báo cho người dùng và hỏi tên khác.
+Nếu file đích đã tồn tại, không ghi đè. Báo cho người dùng và hỏi tên khác. Lúc này chưa biết số saved search, nên kiểm tra cả tên không có số thứ tự và tên có `_01`.
 
 ## Bước 4: Đọc mô tả
 
@@ -62,6 +71,10 @@ Trước khi viết code, đọc các file sau:
 - 1-2 file `ROOT/cons/scv_cons_search_*`. Nếu sheet có nhiều saved search, đọc thêm mẫu `_01`, `_02`.
 - Các file trong `ROOT/lib/`, rồi đến `ROOT/common/` và các `ROOT/cons/scv_cons_*.js` liên quan.
 
+Nếu `ROOT/print/` chưa có form nào, đọc ví dụ trong `${CLAUDE_SKILL_DIR}/examples/` thay cho file mẫu của dự án. Chỉ học cấu trúc từ ví dụ, không chép layout hay nghiệp vụ của ví dụ vào form mới.
+
+Nếu `validatePrint` cần một subsidiary chưa có trong `Records` của `ROOT/cons/scv_cons_subsidiary.js`, lấy internal ID từ FDD hoặc hỏi người dùng, rồi thêm vào `Records`. Không đoán ID.
+
 Quy tắc code:
 
 - Làm theo cách đặt tên, cách thụt lề, thứ tự `define` và cách tổ chức hàm của file mẫu.
@@ -72,7 +85,12 @@ Quy tắc code:
 
 ## Bước 6: Tạo file cons search
 
-Nếu cần saved search, tạo một file cho mỗi search, số thứ tự tăng dần: `SS1` là `_01`, `SS2` là `_02`, kể cả khi chỉ có một search. Nếu không cần, bỏ qua bước này.
+Nếu cần saved search, tạo một file cho mỗi search:
+
+- Chỉ có 1 search: tạo `scv_cons_search_<tên>.js`, không có số thứ tự.
+- Từ 2 search trở lên: thêm số thứ tự tăng dần, `SS1` là `scv_cons_search_<tên>_01.js`, `SS2` là `scv_cons_search_<tên>_02.js`.
+
+Nếu không cần saved search, bỏ qua bước này.
 
 - Giữ cấu trúc file mẫu: `TYPE`, `ID`, `Records`, `getDataSource`, và gọi `constSearch.getDataSource_Mixed(ID, filters, [], Records)`.
 - `Records` phải khớp với `Name`, `ID`, field, formula, summary, filter và custom label trong FDD.
@@ -120,9 +138,9 @@ Tạo `ROOT/xml/pdf/scv_<tên>.xml` đúng layout trong FDD, dùng lại font, `
 Trước tiên, liệt kê tất cả công việc đã làm. Sau đó hiện pop up gồm 4 câu hỏi:
 
 1. **Ngày:** gợi ý hôm nay, dạng `03 Nov 2026`. Dùng tên tháng tiếng Anh viết tắt đúng chính tả.
-2. **Người thực hiện:** gợi ý từ dòng cuối trong header của `scv_ue_button.js` và `git config user.name`.
+2. **Người thực hiện:** gợi ý từ dòng cuối trong header của `scv_ue_button.js` (nếu có) và `git config user.name`.
 3. **Mô tả:** gợi ý `Add button <tên nút> trên màn hình <màn hình> from <người yêu cầu>`.
-4. **Link ClickUp:** nếu tên file FDD là mã task, gợi ý link ghép từ mã đó với phần đầu link trong header `scv_ue_button.js`. Ví dụ `14yhnhmhdmc.xlsx` thành `https://app.clickup.com/t/3773072/14yhnhmhdmc`.
+4. **Link ClickUp:** nếu tên file FDD là mã task và header `scv_ue_button.js` đã có link, gợi ý link ghép từ mã đó với phần đầu link trong header. Ví dụ `14yhnhmhdmc.xlsx` thành `https://app.clickup.com/t/3773072/14yhnhmhdmc`. Nếu không ghép được, nhờ người dùng chọn "Other" để dán link.
 
 Điền header, canh cột theo các dòng sẵn có trong file:
 
@@ -148,7 +166,7 @@ Trình bày theo mẫu sau, đường dẫn tính từ `src/FileCabinet`:
 
 ```markdown
 ## Checklist upload lên NetSuite
-- [ ] SuiteScripts/.../cons/scv_cons_search_<tên>_01.js
+- [ ] SuiteScripts/.../cons/scv_cons_search_<tên>.js (hoặc _01.js, _02.js, ... nếu có nhiều search)
 - [ ] SuiteScripts/.../print/scv_<tên>.js
 - [ ] SuiteScripts/.../xml/pdf/scv_<tên>.xml
 - [ ] SuiteScripts/.../ue/scv_ue_button.js
@@ -164,5 +182,8 @@ Trình bày theo mẫu sau, đường dẫn tính từ `src/FileCabinet`:
 ```
 
 - Nếu không có màn hình mới, ghi rõ "Không cần deploy thêm" trong mục deploy.
+- Nếu Bước 1 đã tạo file dùng chung, thêm từng file vào checklist upload, kể cả thư mục `font`, và đưa `notes` vào mục deploy hoặc "Cần kiểm tra".
+- Nếu `sl/scv_sl_print.js` hoặc `ue/scv_ue_button.js` là file mới, ghi rõ cần tạo script record trên NetSuite. Suitelet phải có script ID `customscript_scv_sl_print` và deployment ID `customdeploy_scv_sl_print`, vì nút in gọi đúng hai ID này.
+- Nếu `sl/scv_sl_print.js` là file mới, ghi rõ nhánh xuất bằng `printFileScript` chưa dùng được, vì template không gồm `scripts/scv_exceljs.js`, `olib/exceljs`, `olib/FileSaver` và `olib/alasql`. Nhánh in PDF không cần các file này.
 - Ở mục saved search, nhắc người dùng: `getDataSource_Mixed` ưu tiên tải saved search theo ID trên account, chỉ dùng `Records` trong code khi không tải được. Vì vậy, search cùng ID đã có trên account sẽ được ưu tiên hơn định nghĩa trong code.
 - Không tự upload hay deploy lên NetSuite.
