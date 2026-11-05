@@ -1,0 +1,14 @@
+{
+  "name": "scv-marketplace",
+  "description": "Plugin Claude Code dùng nội bộ cho các dự án NetSuite của SCV.",
+  "owner": {
+    "name": "Thanh Hoan"
+  },
+  "plugins": [
+    {
+      "name": "scv-tools",
+      "source": "./",
+      "description": "Tạo form in PDF NetSuite từ file FDD Excel."
+    }
+  ]
+}
