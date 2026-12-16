@@ -78,6 +78,23 @@ Skill sẽ lần lượt:
 
 Skill dùng chung `skills/scv_print/scripts/read_fdd.py`. Skill không tự commit, upload hay deploy.
 
+## Skill `scv_move`
+
+Move code của một task từ Sandbox sang Production theo link ClickUp:
+
+```text
+/scv-tools:scv_move https://app.clickup.com/t/3773072/14yhnhmjhm0 "E:\SCV\ECHOSHOP_SB" "E:\SCV\ECHOSHOP_PRO"
+```
+
+Skill sẽ lần lượt:
+
+1. Tìm các file của task ở SB theo mã task trong header và commit.
+2. So với PROD, phát hiện file còn thiếu, file khác nhau và file lẫn code của task khác.
+3. Đưa kế hoạch để người dùng chốt, rồi chỉ chuyển phần code thuộc task.
+4. Lập checklist chuẩn bị, upload, deploy và test trên PROD.
+
+Skill không ghi đè file đã có ở PROD, không sửa SB, không tự commit, upload hay deploy.
+
 ## Cập nhật plugin
 
 Tăng `version` trong `.claude-plugin/plugin.json`, đẩy lên Git, rồi người dùng chạy:
