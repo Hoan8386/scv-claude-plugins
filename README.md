@@ -95,6 +95,24 @@ Skill sẽ lần lượt:
 
 Skill không ghi đè file đã có ở PROD, không sửa SB, không tự commit, upload hay deploy.
 
+## Skill `scv_print_update` và `scv_task_update`
+
+Update mẫu in hoặc chức năng đã có, theo phần bôi đỏ trong file FDD:
+
+```text
+/scv-tools:scv_print_update "ECOPH_SCV_FDD_Work_Order_Printing_Format.xlsx" print_packing_wo
+/scv-tools:scv_task_update "ECO-FDD - Bill Credit.xlsx" https://app.clickup.com/t/3773072/<mã task>
+```
+
+Skill sẽ lần lượt:
+
+1. Hỏi sheet, kèm số chỗ bôi đỏ của từng sheet.
+2. Hỏi tên mẫu in hoặc task cần update, link ClickUp, người giao và người nhận.
+3. Đọc phần bôi đỏ, đưa bảng kế hoạch để người dùng chốt, rồi chỉ sửa đúng phần đó.
+4. Lập bảng so sánh cũ và mới, kèm checklist upload.
+
+Nhận biết được chữ đỏ (cả ô hoặc một phần ô), nền đỏ, text box và khung vẽ màu đỏ. Không nhận biết được màu do conditional formatting tạo ra. Sheet không có chỗ nào bôi đỏ thì skill dừng lại.
+
 ## Cập nhật plugin
 
 Tăng `version` trong `.claude-plugin/plugin.json`, đẩy lên Git, rồi người dùng chạy:
