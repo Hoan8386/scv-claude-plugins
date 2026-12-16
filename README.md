@@ -60,6 +60,24 @@ Thư mục `skills/scv_print/examples` chứa ví dụ để skill học cấu t
 
 Skill không tự upload hay deploy lên NetSuite.
 
+## Skill `scv_task`
+
+Làm task NetSuite theo file FDD Excel, đúng mô tả và không tự ý thêm:
+
+```text
+/scv-tools:scv_task "ECO-FDD - Bill Credit.xlsx"
+```
+
+Skill sẽ lần lượt:
+
+1. Tìm file Excel trong thư mục `FDD`, rồi hỏi sheet cần làm.
+2. Hỏi link ClickUp, người giao và người nhận task.
+3. Đọc mô tả, xem code hiện có, rồi đưa bảng yêu cầu và các điểm FDD chưa rõ để người dùng chốt.
+4. Viết code sau khi được đồng ý, kèm dòng lịch sử ở header từng file.
+5. Đối chiếu lại với FDD, rồi lập checklist upload và deploy.
+
+Skill dùng chung `skills/scv_print/scripts/read_fdd.py`. Skill không tự commit, upload hay deploy.
+
 ## Cập nhật plugin
 
 Tăng `version` trong `.claude-plugin/plugin.json`, đẩy lên Git, rồi người dùng chạy:
