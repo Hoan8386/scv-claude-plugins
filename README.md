@@ -113,6 +113,16 @@ Skill sẽ lần lượt:
 
 Nhận biết được chữ đỏ (cả ô hoặc một phần ô), nền đỏ, text box và khung vẽ màu đỏ. Không nhận biết được màu do conditional formatting tạo ra. Sheet không có chỗ nào bôi đỏ thì skill dừng lại.
 
+## Skill `explain_task`
+
+Giải thích task trong file FDD bằng lời dễ hiểu và mô tả hướng làm:
+
+```text
+/scv-tools:explain_task "ECO-FDD - Bill Credit.xlsx"
+```
+
+Kết quả gồm tóm tắt, cách chức năng chạy, ví dụ, các bước và file cần làm, điểm cần hỏi lại, rủi ro và trường hợp cần test. Skill chỉ đọc, không sửa code.
+
 ## Cập nhật plugin
 
 Tăng `version` trong `.claude-plugin/plugin.json`, đẩy lên Git, rồi người dùng chạy:
